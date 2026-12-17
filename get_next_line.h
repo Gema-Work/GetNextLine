@@ -6,7 +6,7 @@
 /*   By: jbillonn <jbillonn@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 09:29:36 by jbillonn          #+#    #+#             */
-/*   Updated: 2026/12/14 11:30:24 by jbillonn         ###   ########.fr       */
+/*   Updated: 2026/12/17 20:20:22 by jbillonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,10 @@
 #ifndef BUFFER_SIZE
 # define BUFFER_SIZE 42
 #endif
+
+# include <unistd.h>
+# include <stdlib.h>
+# include <stddef.h>
 
 char	*get_next_line(int fd);
 int     ft_strlen(char *str);
