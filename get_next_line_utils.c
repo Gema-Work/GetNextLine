@@ -6,11 +6,11 @@
 /*   By: jbillonn <jbillonn@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 09:29:19 by jbillonn          #+#    #+#             */
-/*   Updated: 2026/12/17 21:26:11 by jbillonn         ###   ########.fr       */
+/*   Updated: 2026/12/17 22:14:46 by jbillonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include  "get_next_line.h"
+#include "get_next_line.h"
 
 int	ft_strlen(char *str)
 {
@@ -77,6 +77,8 @@ char	*ft_strdup(const char *s)
 	char	*dup;
 	size_t	len;
 
+	if (!s)
+		return (NULL);
 	len = ft_strlen((char *)s) + 1;
 	dup = malloc(len * sizeof(char));
 	if (!dup)

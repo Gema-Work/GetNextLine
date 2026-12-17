@@ -6,7 +6,7 @@
 /*   By: jbillonn <jbillonn@learner.42.tech>        +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/12/14 09:28:17 by jbillonn          #+#    #+#             */
-/*   Updated: 2026/12/17 21:22:20 by jbillonn         ###   ########.fr       */
+/*   Updated: 2026/12/17 22:47:50 by jbillonn         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,38 +15,32 @@
 char	*get_before_next_line(char *str)
 {
 	char	*new;
-	int	len;	
+	size_t	len;
 
 	len = 0;
 	while (str[len] && str[len] != '\n')
 		len++;
-	new = malloc((len + 2) * sizeof(char));
-	if (!new)
-	{
-		free(new);
-		return (NULL);
-	}
-	len = 0;
-	while (str[len] && str[len] != '\n')
-	{
-		new[len] = str[len];
+	if (str[len] == '\n')
 		len++;
-	}
-	new[len] = '\n';
-	new[len + 1] = '\0';
+	new = malloc((len + 1) * sizeof(char));
+	if (!new)
+		return (NULL);
+	ft_memcpy(new, str, len);
+	new[len] = '\0';
 	return (new);
 }
 
-void	get_after_next_line(char *str, char **res)
+void	get_after_next_line(char **res)
 {
-	char *temp;
+	char	*str;
+	char	*new;
 
-	while (*str && *str != '\n')
-		str++;
-	str++;
-	temp = (get_before_next_line(str));
+	new = NULL;
+	str = ft_strchr(*res, '\n');
+	if (str && str[1])
+		new = ft_strdup(str + 1);
 	free(*res);
-	*res = temp;
+	*res = new;
 }
 
 void	store_next_line(char *buf, char **res)
@@ -58,58 +52,45 @@ void	store_next_line(char *buf, char **res)
 	*res = temp;
 }
 
-char	*get_next_line(int fd)
+ssize_t	read_until_newline(int fd, char **res)
 {
-	static char	*res;
-	char		*buf;
-	char		*final;
-	int			n;
+	char	*buf;
+	ssize_t	n;
 
 	buf = malloc((BUFFER_SIZE + 1) * sizeof(char));
 	if (!buf)
-	{
-		free(buf);
-		return (NULL);
-	}
-	n = read(fd, buf, BUFFER_SIZE);
-	if (n == -1)
-		return (NULL);
-	buf[n] = '\0';
-	store_next_line(buf, &res);
-	while (n > 0 && !ft_strchr(res, '\n'))
+		return (-1);
+	n = 1;
+	while (n > 0 && !ft_strchr(*res, '\n'))
 	{
 		n = read(fd, buf, BUFFER_SIZE);
-		if (n == -1)
-			return (NULL);
-		buf[n] = '\0';
-		if (n == 0)
+		if (n < 0)
 			break ;
-		store_next_line(buf, &res);
+		buf[n] = '\0';
+		store_next_line(buf, res);
+		if (!*res)
+			n = -1;
 	}
-
-	if (ft_strchr(res, '\n'))
-		final = get_before_next_line(res);
-	else
-		final = ft_strdup(res);
-	get_after_next_line(res, &res);
-	if (!final)
-	{
-		free(final);
-		return (NULL);
-	}
-	return (final);
+	free(buf);
+	return (n);
 }
 
-#include <fcntl.h>
-#include <stdio.h>
-
-int	main(int argc, char **argv)
+char	*get_next_line(int fd)
 {
-	if (argc != 2)
-		return (1);
-	int (fd) = open(argv[1], O_RDWR);
-	if (fd <= 0)
-		return (write(1, "file not found\n", 14));
-	printf("%s\n", get_next_line(fd));
-	return (0);
+	static char	*res;
+	char		*line;
+
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	line = NULL;
+	if (read_until_newline(fd, &res) >= 0 && res && *res)
+		line = get_before_next_line(res);
+	if (!line)
+	{
+		free(res);
+		res = NULL;
+		return (NULL);
+	}
+	get_after_next_line(&res);
+	return (line);
 }
